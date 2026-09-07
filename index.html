@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Caption Generator</title>
+<style>
+  :root{--bg:#080b12;--card:#101622;--border:#202a3a;--text:#edf2f7;--muted:#91a0b5;--accent:#7c5cff;--accent2:#00d4ff}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top,#18203a 0,#080b12 45%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+  .wrap{max-width:900px;margin:auto;padding:28px 16px 50px}.card{background:rgba(16,22,34,.94);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 18px 50px #0008}
+  h1{margin:0 0 7px;font-size:28px}.sub{color:var(--muted);margin:0 0 22px}
+  label{display:block;font-weight:700;margin:16px 0 8px} input,textarea{width:100%;background:#0a0f18;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px;font-size:15px;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent)} textarea{min-height:250px;resize:vertical;line-height:1.65}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  button{border:0;border-radius:11px;padding:12px 17px;font-weight:700;cursor:pointer;background:#1b2638;color:#fff}
+  .primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}.success{background:#123c30}.danger{background:#3b1720}
+  .status{margin-top:10px;color:#8ff0c7;min-height:20px}.count{font-size:12px;color:var(--muted);text-align:right;margin-top:5px}
+  @media(max-width:650px){.row{grid-template-columns:1fr}.card{padding:17px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>SEO Caption Generator</h1>
+    <p class="sub">শুধু keyword লিখুন—আপনার নির্ধারিত template অনুযায়ী ১৫০+ শব্দের SEO-friendly caption ও keywords তৈরি হবে।</p>
+
+    <label for="keyword">Main Keyword</label>
+    <input id="keyword" placeholder="যেমন: Bahubali" autocomplete="off">
+
+    <div class="row">
+      <div>
+        <label for="topic">Content Type</label>
+        <input id="topic" value="Movie Download 4K">
+      </div>
+      <div>
+        <label for="site">Site/Brand (optional)</label>
+        <input id="site" placeholder="যেমন: My Movie Site">
+      </div>
+    </div>
+
+    <label for="template">Template</label>
+    <textarea id="template">Watch or explore {KEYWORD} in {TYPE}. This page provides useful information about {KEYWORD}, including its title, viewing details, quality, and related search terms. If you are looking for {KEYWORD} in 4K or high-quality format, this description is designed to help you quickly understand the content.
+
+{KEYWORD} is a popular search topic, and users often look for information using phrases such as {KEYWORD} 4K, {KEYWORD} HD, {KEYWORD} movie, {KEYWORD} full movie, and {KEYWORD} download. Use the information on this page to find the relevant details and choose the appropriate viewing option available on the website.
+
+For the best experience, check the available video quality, supported devices, file information, and other details before proceeding. Search engines can also understand this page more clearly through relevant keywords and natural descriptions related to {KEYWORD}.
+
+Keywords: {KEYWORD}, {KEYWORD} 4K, {KEYWORD} HD, {KEYWORD} movie, {KEYWORD} full movie, {KEYWORD} download, {KEYWORD} 1080p, {KEYWORD} 720p, {KEYWORD} trailer</textarea>
+    <div class="count" id="count">0 words</div>
+
+    <div class="buttons">
+      <button class="primary" onclick="generate()">Generate</button>
+      <button onclick="copyText()">Copy</button>
+      <button class="success" onclick="downloadTxt()">Save .txt</button>
+      <button class="danger" onclick="clearAll()">Clear</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function clean(s){
+  return s.trim().replace(/\s+/g,' ');
+}
+
+function generate(){
+  const keyword=clean($('keyword').value);
+  const type=clean($('topic').value)||'Movie Download 4K';
+  const site=clean($('site').value);
+  if(!keyword){ $('status').textContent='Please enter a keyword.'; $('keyword').focus(); return; }
+
+  let out=$('template').value
+    .replaceAll('{KEYWORD}',keyword)
+    .replaceAll('{TYPE}',type)
+    .replaceAll('{SITE}',site);
+
+  // Make a little more natural for repeated generation.
+  if(site) out += `\n\n${site} — Explore more information related to ${keyword} and other movie topics.`;
+
+  $('template').value = $('template').value; // keep template unchanged
+  $('output').value = out;
+  updateCount();
+  $('status').textContent='Generated successfully.';
+}
+
+function ensureOutput(){
+  let box=$('output');
+  if(!box){
+    box=document.createElement('textarea');
+    box.id='output'; box.readOnly=true;
+    box.style.marginTop='18px';
+    document.querySelector('.card').appendChild(box);
+  }
+  return box;
+}
+
+const originalGenerate=generate;
+generate=function(){
+  const keyword=clean($('keyword').value);
+  if(!keyword){$('status').textContent='Please enter a keyword.';return;}
+  const type=clean($('topic').value)||'Movie Download 4K';
+  const site=clean($('site').value);
+  let out=$('template').value.replaceAll('{KEYWORD}',keyword).replaceAll('{TYPE}',type).replaceAll('{SITE}',site);
+  if(site) out += `\n\n${site} — Explore more information related to ${keyword} and other movie topics.`;
+  ensureOutput().value=out;
+  updateCount(); $('status').textContent='Generated successfully.';
+};
+
+function updateCount(){
+  const box=$('output'); if(!box)return;
+  const words=box.value.trim()?box.value.trim().split(/\s+/).length:0;
+  $('count').textContent=words+' words';
+}
+
+async function copyText(){
+  const box=ensureOutput();
+  if(!box.value.trim()) originalGenerate();
+  try{await navigator.clipboard.writeText(box.value);$('status').textContent='Copied to clipboard.';}
+  catch(e){box.select();document.execCommand('copy');$('status').textContent='Copied to clipboard.';}
+}
+function downloadTxt(){
+  const box=ensureOutput(); if(!box.value.trim()) originalGenerate();
+  const name=(clean($('keyword').value)||'caption').replace(/[^a-z0-9-_]+/gi,'-').replace(/^-|-$/g,'');
+  const blob=new Blob([box.value],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'-seo-caption.txt';a.click();
+  URL.revokeObjectURL(a.href);$('status').textContent='TXT file created.';
+}
+function clearAll(){
+  $('keyword').value=''; $('site').value=''; ensureOutput().value=''; updateCount(); $('status').textContent='';
+}
+$('keyword').addEventListener('keydown',e=>{if(e.key==='Enter')generate();});
+</script>
+</body>
+</html>

@@ -1,570 +1,417 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SEO Content Generator</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
-      --border: #475569;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-hover: #0ea5e9;
-      --success: #34d399;
-      --accent: #a78bfa;
-      --radius: 12px;
-      --shadow: 0 10px 25px -5px rgb(0 0 0 / 0.4);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 100%);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.6;
-      padding: 24px 16px;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    header h1 {
-      font-size: 1.9rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #38bdf8, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 8px;
-    }
-
-    header p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow);
-      margin-bottom: 24px;
-    }
-
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input[type="text"]:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 12px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      padding: 12px 24px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #0f172a;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: #475569;
-    }
-
-    .results {
-      display: none;
-    }
-
-    .results.visible {
-      display: block;
-      animation: fadeIn 0.35s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .result-item {
-      margin-bottom: 20px;
-    }
-
-    .result-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .result-header h3 {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .result-header h3 span {
-      font-size: 0.75rem;
-      background: var(--surface-2);
-      color: var(--text-muted);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 500;
-    }
-
-    .copy-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .copy-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .copy-btn.copied {
-      border-color: var(--success);
-      color: var(--success);
-    }
-
-    .output-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      font-size: 0.95rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      min-height: 48px;
-      line-height: 1.5;
-    }
-
-    .output-box.slug {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: var(--accent);
-    }
-
-    .char-count {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-      text-align: right;
-    }
-
-    .char-count.good { color: var(--success); }
-    .char-count.warn { color: #fbbf24; }
-    .char-count.bad { color: #f87171; }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tag {
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      border: 1px solid var(--border);
-    }
-
-    .outline {
-      list-style: none;
-    }
-
-    .outline li {
-      padding: 8px 0 8px 16px;
-      border-left: 3px solid var(--primary);
-      margin-bottom: 8px;
-      background: rgba(56, 189, 248, 0.05);
-      border-radius: 0 6px 6px 0;
-    }
-
-    .outline li strong {
-      color: var(--primary);
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 40px;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-
-    @media (max-width: 600px) {
-      header h1 { font-size: 1.5rem; }
-      .card { padding: 18px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MmsVibeX SEO Article Generator</title>
+    <style>
+        :root {
+            --primary: #e63946;
+            --primary-dark: #c1121f;
+            --bg: #0f0f0f;
+            --card: #1a1a1a;
+            --text: #f1f1f1;
+            --muted: #aaa;
+            --border: #333;
+            --success: #2a9d8f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1a1a 100%);
+            border-bottom: 2px solid var(--primary);
+            padding: 20px 0;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+        .header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+        .container {
+            max-width: 960px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            background: #111;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: var(--primary-dark); }
+        button.secondary {
+            background: #333;
+        }
+        button.secondary:hover { background: #444; }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .output-box {
+            background: #111;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            word-break: break-all;
+            position: relative;
+            min-height: 48px;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #333;
+            border: none;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .copy-btn:hover { background: var(--primary); }
+        .article-area {
+            white-space: pre-wrap;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.05rem;
+            line-height: 1.75;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .tag {
+            background: #2a2a2a;
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #ddd;
+        }
+        .word-count {
+            text-align: right;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        .word-count.good { color: var(--success); }
+        .hint {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+        .status {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            display: none;
+            font-size: 0.95rem;
+        }
+        .status.success {
+            display: block;
+            background: rgba(42, 157, 143, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+        footer {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.4rem; }
+            .btn-row { flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>SEO Content Generator</h1>
-      <p>Enter a title → get meta description, URL slug, keywords, post outline & more</p>
-    </header>
-
-    <div class="card">
-      <label for="title">Post / Page Title</label>
-      <input
-        type="text"
-        id="title"
-        placeholder="e.g. How to Build a Minimalist Morning Routine"
-        autocomplete="off"
-      />
-      <div class="btn-row">
-        <button class="btn-primary" id="generateBtn">Generate SEO Content</button>
-        <button class="btn-secondary" id="clearBtn">Clear</button>
-      </div>
+    <div class="header">
+        <h1>MmsVibeX SEO Article Generator</h1>
+        <p>কিওয়ার্ড দিন → SEO slug + Video Tags + ৬০০+ শব্দের আর্টিকেল পান</p>
     </div>
 
-    <div class="results" id="results">
-      <!-- URL Slug -->
-      <div class="card">
-        <div class="result-item">
-          <div class="result-header">
-            <h3>URL Slug <span>permalink</span></h3>
-            <button class="copy-btn" data-target="slug">Copy</button>
-          </div>
-          <div class="output-box slug" id="slug"></div>
-        </div>
-      </div>
+    <div class="container">
+        <!-- Input Section -->
+        <div class="card">
+            <h2>১. কিওয়ার্ড দিন</h2>
+            <label for="keyword">মূল কিওয়ার্ড / Keyword</label>
+            <input type="text" id="keyword" placeholder="উদাহরণ: Bangla Sex Video, Desi MMS, Hot Bangla Couple..." value="Bangla Sex Video">
+            <p class="hint">একটি বা একাধিক কিওয়ার্ড লিখুন (কমা দিয়ে আলাদা করতে পারেন)</p>
 
-      <!-- Meta Description -->
-      <div class="card">
-        <div class="result-item">
-          <div class="result-header">
-            <h3>Meta Description <span>150–160 chars ideal</span></h3>
-            <button class="copy-btn" data-target="description">Copy</button>
-          </div>
-          <div class="output-box" id="description"></div>
-          <div class="char-count" id="descCount"></div>
+            <div class="btn-row">
+                <button onclick="generateAll()">Generate Article + Slug + Tags</button>
+                <button class="secondary" onclick="clearAll()">Clear</button>
+            </div>
+            <div id="status" class="status"></div>
         </div>
-      </div>
 
-      <!-- Keywords / Tags -->
-      <div class="card">
-        <div class="result-item">
-          <div class="result-header">
-            <h3>Suggested Keywords & Tags</h3>
-            <button class="copy-btn" data-target="keywords">Copy</button>
-          </div>
-          <div class="tags" id="keywords"></div>
+        <!-- Slug Output -->
+        <div class="card">
+            <h2>২. SEO Friendly URL Slug</h2>
+            <div class="output-box" id="slugBox">
+                <button class="copy-btn" onclick="copyText('slugBox')">Copy</button>
+                <span id="slugOutput">—</span>
+            </div>
+            <p class="hint">এটি আপনার পোস্টের permalink / slug হিসেবে ব্যবহার করুন</p>
         </div>
-      </div>
 
-      <!-- Post Outline / Body Structure -->
-      <div class="card">
-        <div class="result-item">
-          <div class="result-header">
-            <h3>Post Body Outline</h3>
-            <button class="copy-btn" data-target="outline">Copy</button>
-          </div>
-          <ul class="outline" id="outline"></ul>
+        <!-- Video Tags -->
+        <div class="card">
+            <h2>৩. Video Tags</h2>
+            <div class="output-box" id="tagsBox">
+                <button class="copy-btn" onclick="copyText('tagsBox')">Copy</button>
+                <div class="tags" id="tagsOutput">—</div>
+            </div>
+            <p class="hint">এই ট্যাগগুলো ভিডিও পোস্টে ব্যবহার করুন (Rank Math / Yoast এও কাজ করবে)</p>
         </div>
-      </div>
 
-      <!-- Sample Intro Paragraph -->
-      <div class="card">
-        <div class="result-item">
-          <div class="result-header">
-            <h3>Sample Intro Paragraph</h3>
-            <button class="copy-btn" data-target="intro">Copy</button>
-          </div>
-          <div class="output-box" id="intro"></div>
+        <!-- Article -->
+        <div class="card">
+            <h2>৪. SEO Article (৬০০+ Words)</h2>
+            <div class="output-box article-area" id="articleBox">
+                <button class="copy-btn" onclick="copyText('articleBox')">Copy</button>
+                <div id="articleOutput">কিওয়ার্ড দিয়ে Generate বাটনে ক্লিক করুন...</div>
+            </div>
+            <div class="word-count" id="wordCount">Words: 0</div>
         </div>
-      </div>
-
-      <!-- HTML Meta Snippet -->
-      <div class="card">
-        <div class="result-item">
-          <div class="result-header">
-            <h3>HTML Meta Tags Snippet</h3>
-            <button class="copy-btn" data-target="meta">Copy</button>
-          </div>
-          <div class="output-box" id="meta" style="font-family: ui-monospace, monospace; font-size: 0.85rem;"></div>
-        </div>
-      </div>
     </div>
 
     <footer>
-      All generation happens in your browser • No data is sent anywhere
+        MmsVibeX Article Generator • Made for SEO content creation
     </footer>
-  </div>
 
-  <script>
-    // ---------- Helpers ----------
-    function slugify(text) {
-      return text
-        .toString()
-        .toLowerCase()
-        .trim()
-        .replace(/['']/g, "")
-        .replace(/[^\w\s-]/g, "")
-        .replace(/[\s_-]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-
-    function extractKeywords(title) {
-      const stopWords = new Set([
-        "a", "an", "the", "and", "or", "but", "in", "on", "at", "to", "for",
-        "of", "with", "by", "from", "up", "about", "into", "over", "after",
-        "how", "what", "why", "when", "where", "which", "who", "is", "are",
-        "was", "were", "be", "been", "being", "have", "has", "had", "do",
-        "does", "did", "will", "would", "could", "should", "may", "might",
-        "must", "shall", "can", "need", "dare", "ought", "used", "your",
-        "you", "my", "me", "we", "our", "their", "they", "them", "this",
-        "that", "these", "those", "it", "its"
-      ]);
-
-      const words = title
-        .toLowerCase()
-        .replace(/[^\w\s]/g, " ")
-        .split(/\s+/)
-        .filter(w => w.length > 2 && !stopWords.has(w));
-
-      // Unique + keep order
-      const unique = [...new Set(words)];
-
-      // Also create 2-word phrases
-      const phrases = [];
-      for (let i = 0; i < unique.length - 1; i++) {
-        phrases.push(unique[i] + " " + unique[i + 1]);
-      }
-
-      return [...unique.slice(0, 6), ...phrases.slice(0, 3)];
-    }
-
-    function generateDescription(title) {
-      const templates = [
-        `Discover practical tips and insights on ${title}. Learn proven strategies, common mistakes to avoid, and actionable steps you can start using today.`,
-        `A complete guide to ${title}. Explore expert advice, real-world examples, and everything you need to know to get results fast.`,
-        `Want to master ${title}? This in-depth article covers key concepts, best practices, and step-by-step recommendations for beginners and pros alike.`,
-        `Learn how to succeed with ${title}. We break down the essentials, share proven methods, and give you a clear roadmap you can follow.`,
-        `Everything you need to know about ${title} — from fundamentals to advanced tactics. Clear explanations and actionable takeaways included.`
-      ];
-
-      // Pick a template based on title length / hash for consistency
-      const index = title.length % templates.length;
-      let desc = templates[index];
-
-      // Keep it under ~160 characters if possible
-      if (desc.length > 160) {
-        desc = desc.substring(0, 157).trim() + "...";
-      }
-      return desc;
-    }
-
-    function generateOutline(title) {
-      const cleanTitle = title.replace(/^(how to|a guide to|the ultimate|complete)\s+/i, "").trim();
-
-      return [
-        { heading: "Introduction", desc: `Hook the reader and explain why ${cleanTitle} matters right now.` },
-        { heading: "What is " + cleanTitle + "?", desc: "Clear definition and context for beginners." },
-        { heading: "Why It Matters", desc: "Benefits, common pain points, and what readers will gain." },
-        { heading: "Step-by-Step Guide", desc: "Actionable numbered steps the reader can follow." },
-        { heading: "Common Mistakes to Avoid", desc: "Pitfalls and how to sidestep them." },
-        { heading: "Tools & Resources", desc: "Recommended tools, templates, or further reading." },
-        { heading: "Conclusion & Next Steps", desc: "Summary + clear call-to-action." }
-      ];
-    }
-
-    function generateIntro(title) {
-      const intros = [
-        `If you've ever struggled with ${title.toLowerCase()}, you're not alone. Thousands of people face the same challenge every day. In this guide, we'll walk through practical, proven methods that actually work — without the fluff.`,
-        `${title} can feel overwhelming at first, but it doesn't have to be. Whether you're just starting out or looking to refine your approach, this article gives you a clear, actionable path forward.`,
-        `There's a lot of advice out there about ${title.toLowerCase()}, but most of it is either too vague or unnecessarily complicated. Here's a straightforward breakdown that focuses on what really moves the needle.`
-      ];
-      return intros[title.length % intros.length];
-    }
-
-    function updateCharCount(text, el) {
-      const len = text.length;
-      el.textContent = `${len} characters`;
-      el.className = "char-count";
-      if (len >= 140 && len <= 160) el.classList.add("good");
-      else if (len >= 120 && len < 180) el.classList.add("warn");
-      else el.classList.add("bad");
-    }
-
-    // ---------- Main Generate ----------
-    function generate() {
-      const title = document.getElementById("title").value.trim();
-      if (!title) {
-        alert("Please enter a title first.");
-        return;
-      }
-
-      // Slug
-      const slug = slugify(title);
-      document.getElementById("slug").textContent = slug;
-
-      // Description
-      const desc = generateDescription(title);
-      document.getElementById("description").textContent = desc;
-      updateCharCount(desc, document.getElementById("descCount"));
-
-      // Keywords
-      const keywords = extractKeywords(title);
-      const keywordsEl = document.getElementById("keywords");
-      keywordsEl.innerHTML = "";
-      keywords.forEach(kw => {
-        const span = document.createElement("span");
-        span.className = "tag";
-        span.textContent = kw;
-        keywordsEl.appendChild(span);
-      });
-      // Store plain text for copy
-      keywordsEl.dataset.plain = keywords.join(", ");
-
-      // Outline
-      const outline = generateOutline(title);
-      const outlineEl = document.getElementById("outline");
-      outlineEl.innerHTML = "";
-      let outlineText = "";
-      outline.forEach((item, i) => {
-        const li = document.createElement("li");
-        li.innerHTML = `<strong>${i + 1}. ${item.heading}</strong><br>${item.desc}`;
-        outlineEl.appendChild(li);
-        outlineText += `${i + 1}. ${item.heading}\n   ${item.desc}\n\n`;
-      });
-      outlineEl.dataset.plain = outlineText.trim();
-
-      // Intro
-      const intro = generateIntro(title);
-      document.getElementById("intro").textContent = intro;
-
-      // Meta tags
-      const meta = `<!-- SEO Meta Tags -->
-<title>${title}</title>
-<meta name="description" content="${desc}">
-<meta name="keywords" content="${keywords.join(", ")}">
-
-<!-- Open Graph -->
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${desc}">
-<meta property="og:type" content="article">
-
-<!-- Twitter -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${title}">
-<meta name="twitter:description" content="${desc}">`;
-      document.getElementById("meta").textContent = meta;
-
-      // Show results
-      document.getElementById("results").classList.add("visible");
-    }
-
-    // ---------- Copy Buttons ----------
-    document.querySelectorAll(".copy-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.target;
-        let text = "";
-
-        if (target === "keywords") {
-          text = document.getElementById("keywords").dataset.plain || "";
-        } else if (target === "outline") {
-          text = document.getElementById("outline").dataset.plain || "";
-        } else {
-          text = document.getElementById(target).textContent;
+    <script>
+        function slugify(text) {
+            return text
+                .toString()
+                .toLowerCase()
+                .trim()
+                .replace(/[^\w\s-]/g, '')
+                .replace(/[\s_-]+/g, '-')
+                .replace(/^-+|-+$/g, '');
         }
 
-        navigator.clipboard.writeText(text).then(() => {
-          btn.textContent = "Copied!";
-          btn.classList.add("copied");
-          setTimeout(() => {
-            btn.textContent = "Copy";
-            btn.classList.remove("copied");
-          }, 1500);
+        function generateTags(keyword) {
+            const base = keyword.toLowerCase().trim();
+            const words = base.split(/[\s,]+/).filter(Boolean);
+            const tags = new Set();
+
+            // Core tags
+            tags.add(base);
+            tags.add(base + ' free');
+            tags.add(base + ' online');
+            tags.add(base + ' hd');
+            tags.add('mmsvibex ' + base);
+            tags.add(base + ' download');
+            tags.add('hot ' + base);
+            tags.add('new ' + base);
+
+            // Common adult Bangla related
+            const extras = [
+                'bangla sex video', 'desi mms', 'bangla mms', 'hot bangla',
+                'bangla couple', 'xxx bangla', 'bangla porn', 'desi sex',
+                'indian bangla', 'kolkata sex', 'dhaka mms', 'bangladeshi sex',
+                'bangla viral', 'leaked mms', 'hidden cam bangla'
+            ];
+
+            extras.forEach(t => {
+                if (base.includes(t.split(' ')[0]) || Math.random() > 0.6) {
+                    tags.add(t);
+                }
+            });
+
+            // From individual words
+            words.forEach(w => {
+                if (w.length > 2) {
+                    tags.add(w);
+                    tags.add(w + ' video');
+                    tags.add(w + ' sex');
+                }
+            });
+
+            return Array.from(tags).slice(0, 18);
+        }
+
+        function generateArticle(keyword) {
+            const kw = keyword.trim();
+            const kwLower = kw.toLowerCase();
+            const titleKw = kw.charAt(0).toUpperCase() + kw.slice(1);
+
+            const paragraphs = [
+                `Looking for the hottest and most exclusive ${kw}? You have come to the right place. MmsVibeX is your ultimate destination for high quality Bangla adult videos. Every day thousands of users visit MmsVibeX to enjoy free ${kwLower} without any registration or payment. Our collection is updated regularly so you never miss the latest viral content.`,
+
+                `MmsVibeX Serve you High Quality Bangla Sex Video totally Free! So, Why late! Visit now to MmsVibeX and see Xxx Bangla Sex Video. Whether you are searching for romantic couples, steamy MMS clips, or full length desi videos, everything is available in crystal clear HD quality. The best part is that you can watch all ${kwLower} completely free of cost.`,
+
+                `At MmsVibeX we understand what true adult entertainment lovers want. That is why we focus on authentic Bangla content that feels real and exciting. From Dhaka to Kolkata, from village romance to city hotel scenes – our library covers every mood. Searching for "${kw}" will give you hundreds of results sorted by popularity, newest uploads, and most viewed videos.`,
+
+                `Why choose MmsVibeX for ${kwLower}? First, the quality is unmatched. We carefully select and upload only the best videos so that your viewing experience remains smooth and enjoyable. Second, the website is completely free. No premium membership, no hidden charges, and no forced downloads. Just open the site, search your favorite keyword, and start watching instantly.`,
+
+                `Our user friendly design makes it easy for anyone to find what they are looking for. The search bar works perfectly with keywords like ${kwLower}, Bangla MMS, Desi Sex Video, Hot Bangla Couple and many more. You can also browse by categories such as Amateur, Professional, Hidden Camera, Viral Leaks, and Couples. Every video comes with proper tags so related content is always one click away.`,
+
+                `Mobile users will love the responsive design of MmsVibeX. Whether you are on Android or iPhone, the video player loads fast and supports full screen mode. Buffering is minimal even on average internet speed. This means you can enjoy ${kw} anytime, anywhere – at home, in bed, or during private moments.`,
+
+                `Safety and privacy are also important to us. MmsVibeX does not ask for personal information. You do not need to create an account to watch videos. Simply visit the homepage, type your keyword, and enjoy unlimited free ${kwLower}. We also make sure the site stays fast and secure for all visitors.`,
+
+                `New content is added every single day. Our team works hard to bring the latest viral Bangla videos, exclusive MMS clips, and trending desi scenes. If you follow MmsVibeX regularly, you will always stay updated with the freshest ${kw}. Bookmark the site and make it your daily source of adult entertainment.`,
+
+                `Many people search for free alternatives because paid sites often disappoint. MmsVibeX solves that problem completely. Here you get the same thrill, the same quality, and sometimes even better content – all without spending a single taka or rupee. That is why thousands of new users join us every week.`,
+
+                `In conclusion, if you are looking for the best place to watch ${kw}, stop searching elsewhere. MmsVibeX is ready to serve you high quality Bangla sex videos totally free. So why wait any longer? Visit MmsVibeX right now and explore the massive collection of Xxx Bangla Sex Video. Your perfect adult video experience is just one click away.`
+            ];
+
+            // Build full article with natural keyword density
+            let article = `Title Suggestion: Best Free ${titleKw} Online – Watch HD on MmsVibeX\n\n`;
+            article += paragraphs.join('\n\n');
+
+            // Add a bit more content to ensure 600+ words
+            article += `\n\nExtra Tips for Best Experience:\n`;
+            article += `• Always use the search bar with exact keywords like "${kw}" for accurate results.\n`;
+            article += `• Check the "Trending Now" and "Most Viewed" sections for popular ${kwLower}.\n`;
+            article += `• Enable full screen mode on mobile for the best viewing pleasure.\n`;
+            article += `• Visit daily because new ${kwLower} are uploaded regularly.\n`;
+            article += `• Share MmsVibeX with friends who also love high quality Bangla adult content.\n\n`;
+            article += `MmsVibeX – Your Free Source for Premium Quality ${titleKw}. Watch Now and Enjoy Unlimited Pleasure!`;
+
+            return article;
+        }
+
+        function countWords(text) {
+            return text.trim().split(/\s+/).filter(Boolean).length;
+        }
+
+        function generateAll() {
+            const keyword = document.getElementById('keyword').value.trim();
+            if (!keyword) {
+                alert('দয়া করে একটি কিওয়ার্ড লিখুন!');
+                return;
+            }
+
+            // Slug
+            const slug = slugify(keyword);
+            document.getElementById('slugOutput').textContent = slug;
+
+            // Tags
+            const tags = generateTags(keyword);
+            const tagsHtml = tags.map(t => `<span class="tag">${t}</span>`).join('');
+            document.getElementById('tagsOutput').innerHTML = tagsHtml;
+
+            // Article
+            const article = generateArticle(keyword);
+            document.getElementById('articleOutput').textContent = article;
+
+            // Word count
+            const words = countWords(article);
+            const wcEl = document.getElementById('wordCount');
+            wcEl.textContent = `Words: ${words}`;
+            wcEl.className = 'word-count ' + (words >= 600 ? 'good' : '');
+
+            // Status
+            const status = document.getElementById('status');
+            status.className = 'status success';
+            status.textContent = `সফলভাবে জেনারেট হয়েছে! Word count: ${words}`;
+            status.style.display = 'block';
+        }
+
+        function clearAll() {
+            document.getElementById('keyword').value = '';
+            document.getElementById('slugOutput').textContent = '—';
+            document.getElementById('tagsOutput').innerHTML = '—';
+            document.getElementById('articleOutput').textContent = 'কিওয়ার্ড দিয়ে Generate বাটনে ক্লিক করুন...';
+            document.getElementById('wordCount').textContent = 'Words: 0';
+            document.getElementById('wordCount').className = 'word-count';
+            document.getElementById('status').style.display = 'none';
+        }
+
+        function copyText(boxId) {
+            let text = '';
+            if (boxId === 'slugBox') {
+                text = document.getElementById('slugOutput').textContent;
+            } else if (boxId === 'tagsBox') {
+                text = Array.from(document.querySelectorAll('#tagsOutput .tag'))
+                    .map(el => el.textContent).join(', ');
+            } else if (boxId === 'articleBox') {
+                text = document.getElementById('articleOutput').textContent;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector(`#${boxId} .copy-btn`);
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = original, 1500);
+            });
+        }
+
+        // Auto generate on load with default keyword
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAll();
         });
-      });
-    });
-
-    // ---------- Event Listeners ----------
-    document.getElementById("generateBtn").addEventListener("click", generate);
-
-    document.getElementById("title").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") generate();
-    });
-
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      document.getElementById("title").value = "";
-      document.getElementById("results").classList.remove("visible");
-    });
-  </script>
+    </script>
 </body>
 </html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MmsVibeX SEO Article Generator</title>
+    <style>
+        :root {
+            --primary: #e63946;
+            --primary-dark: #c1121f;
+            --bg: #0f0f0f;
+            --card: #1a1a1a;
+            --text: #f1f1f1;
+            --muted: #aaa;
+            --border: #333;
+            --success: #2a9d8f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1a1a 100%);
+            border-bottom: 2px solid var(--primary);
+            padding: 20px 0;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+        .header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+        .container {
+            max-width: 960px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            background: #111;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: var(--primary-dark); }
+        button.secondary {
+            background: #333;
+        }
+        button.secondary:hover { background: #444; }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .output-box {
+            background: #111;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            word-break: break-all;
+            position: relative;
+            min-height: 48px;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #333;
+            border: none;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .copy-btn:hover { background: var(--primary); }
+        .article-area {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.05rem;
+            line-height: 1.75;
+            max-height: 600px;
+            overflow-y: auto;
+            word-break: normal;
+        }
+        .article-area p { margin-bottom: 14px; }
+        .article-area h2 {
+            display: block;
+            font-size: 1.4rem;
+            color: var(--text);
+            margin: 22px 0 12px;
+        }
+        .article-area a { color: var(--primary); text-decoration: underline; }
+        .article-area ul { margin: 0 0 14px 22px; }
+        .article-area li { margin-bottom: 6px; }
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .tag {
+            background: #2a2a2a;
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #ddd;
+        }
+        .word-count {
+            text-align: right;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        .word-count.good { color: var(--success); }
+        .hint {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+        .status {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            display: none;
+            font-size: 0.95rem;
+        }
+        .status.success {
+            display: block;
+            background: rgba(42, 157, 143, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+        footer {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.4rem; }
+            .btn-row { flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>MmsVibeX SEO Article Generator</h1>
+        <p>কিওয়ার্ড দিন → SEO slug + Video Tags + ৬০০+ শব্দের আর্টিকেল পান</p>
+    </div>
+
+    <div class="container">
+        <!-- Input Section -->
+        <div class="card">
+            <h2>১. কিওয়ার্ড দিন</h2>
+            <label for="keyword">মূল কিওয়ার্ড / Keyword</label>
+            <input type="text" id="keyword" placeholder="উদাহরণ: Bangla Sex Video, Desi MMS, Hot Bangla Couple..." value="Bangla Sex Video">
+            <p class="hint">একটি বা একাধিক কিওয়ার্ড লিখুন (কমা দিয়ে আলাদা করতে পারেন)</p>
+
+            <div class="btn-row">
+                <button onclick="generateAll()">Generate Article + Slug + Tags</button>
+                <button class="secondary" onclick="clearAll()">Clear</button>
+            </div>
+            <div id="status" class="status"></div>
+        </div>
+
+        <!-- Slug Output -->
+        <div class="card">
+            <h2>২. SEO Friendly URL Slug</h2>
+            <div class="output-box" id="slugBox">
+                <button class="copy-btn" onclick="copyText('slugBox')">Copy</button>
+                <span id="slugOutput">—</span>
+            </div>
+            <p class="hint">এটি আপনার পোস্টের permalink / slug হিসেবে ব্যবহার করুন</p>
+        </div>
+
+        <!-- Video Tags -->
+        <div class="card">
+            <h2>৩. Video Tags</h2>
+            <div class="output-box" id="tagsBox">
+                <button class="copy-btn" onclick="copyText('tagsBox')">Copy</button>
+                <div class="tags" id="tagsOutput">—</div>
+            </div>
+            <p class="hint">প্রথমে শুধু মেইন কিওয়ার্ড, তারপর ফিক্সড ট্যাগগুলো। কপি করলে কমা দিয়ে আলাদা হয়ে কপি হবে।</p>
+        </div>
+
+        <!-- Article -->
+        <div class="card">
+            <h2>৪. SEO Description (৮০০+ Words)</h2>
+            <div class="output-box article-area" id="articleBox">
+                <button class="copy-btn" onclick="copyText('articleBox')">Copy</button>
+                <div id="articleOutput">কিওয়ার্ড দিয়ে Generate বাটনে ক্লিক করুন...</div>
+            </div>
+            <div class="word-count" id="wordCount">Words: 0</div>
+            <p class="hint">Copy করলে HTML কোড কপি হবে (প্যারাগ্রাফ <p> এবং মেইন কিওয়ার্ড <h2> ট্যাগসহ)। WordPress-এ "Code editor" বা HTML ব্লকে পেস্ট করুন।</p>
+        </div>
+    </div>
+
+    <footer>
+        MmsVibeX Article Generator • Made for SEO content creation
+    </footer>
+
+    <script>
+        function slugify(text) {
+            return text
+                .toString()
+                .toLowerCase()
+                .trim()
+                .replace(/[^\w\s-]/g, '')
+                .replace(/[\s_-]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        // HTML escape (keyword is user input)
+        function esc(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Main keyword = first item if several are typed with commas
+        function mainKeyword(input) {
+            return input.split(',')[0].replace(/\s+/g, ' ').trim();
+        }
+
+        // Tags: ONLY the main keyword first, then the fixed list
+        const FIXED_TAGS = [
+            'mmsvibex', 'mmsvibe', 'mms vibe', 'mmsvibe top', 'mmsvibe xxx',
+            'xxx', 'indian video', 'bangla video', 'pakistani video'
+        ];
+
+        function generateTags(keyword) {
+            const main = mainKeyword(keyword).toLowerCase();
+            const tags = [main];
+            FIXED_TAGS.forEach(t => { if (!tags.includes(t)) tags.push(t); });
+            return tags;
+        }
+
+        let lastArticleHtml = '';
+
+        function generateArticle(keyword) {
+            const kw  = esc(mainKeyword(keyword));
+            const kwl = kw.toLowerCase();
+
+            const p = [];
+
+            // --- 2 paragraphs BEFORE the H2 ---
+            p.push(`<p>Looking for the best ${kw} online? MmsVibeX is a free video website where adult visitors can browse a large and regularly updated collection of ${kwl} in smooth HD quality. Everything on the site is built around speed and simplicity, so you can open the homepage, search your keyword and start watching within a few seconds, without creating an account and without paying a single taka or rupee.</p>`);
+
+            p.push(`<p>MmsVibeX, which many visitors also search as mmsvibe, mms vibe and mmsvibe top, has grown quickly because people want one reliable place for Bangla, Indian and Pakistani videos instead of jumping between slow and cluttered pages. The site loads fast on mobile and desktop, keeps annoying pop-up clutter low, and organizes every upload with a clear title, category and tags so that finding the right clip never feels like hard work. Please note that the website is strictly for adults aged 18 and above.</p>`);
+
+            // --- Main keyword in H2 ---
+            p.push(`<h2>${kw}</h2>`);
+
+            // --- Rest of the description ---
+            p.push(`<p>Why do so many people choose MmsVibeX when they search for ${kwl}? The first reason is consistency. Instead of finding a few random clips with poor quality, you get a well sorted library where the newest uploads appear first and the most watched videos are easy to spot. The second reason is convenience: there is no sign-up form, no payment wall and no forced download. You simply visit mmsvibex, type what you want to see and press play. That straightforward experience is exactly what regular visitors keep coming back for.</p>`);
+
+            p.push(`<p>The collection is wide enough to match different tastes and languages. If you prefer a Bangla video with familiar dialogue and local settings, you will find plenty of choices from Bangladesh and West Bengal. If you like to explore an Indian video from different regions, or you are curious about a Pakistani video, the same search bar and category menu will take you there quickly. Because every upload is tagged properly, a search for ${kwl} also shows related videos, so you can move from one clip to the next without starting over.</p>`);
+
+            p.push(`<p>Video quality and playback speed matter just as much as the content itself. MmsVibeX uses a lightweight player that supports full screen mode and adapts well to average internet connections, which means less buffering even on mobile data. The design is fully responsive, so it works smoothly on Android phones, iPhones, tablets and laptops alike. You can enjoy ${kwl} at home or on the go, and the layout stays clean, readable and easy to navigate on every screen size.</p>`);
+
+            p.push(`<p>Searching is simple, but a few small habits will give you better results. Short and specific words usually work best, for example ${kwl}, bangla video, indian video, pakistani video or xxx. Visitors who remember the brand name can also search mmsvibe xxx or mmsvibex directly. Besides the search bar, you can open the category pages, the trending section and the most viewed list to discover popular uploads that you may have missed. Sorting by newest or by views helps you decide quickly what to watch next.</p>`);
+
+            p.push(`<ul>
+<li>Use the search bar with clear words such as "${kwl}" to get accurate results.</li>
+<li>Check the trending and most viewed sections for the popular videos of the week.</li>
+<li>Turn on full screen mode on your phone for the best viewing experience.</li>
+<li>Visit regularly, because fresh uploads are added on a regular basis.</li>
+<li>Bookmark mmsvibex on your browser so that you can return in one tap.</li>
+</ul>`);
+
+            p.push(`<p>Fresh content is the heart of any good video website, and MmsVibeX keeps its library active. New uploads arrive regularly, old pages stay organized, and popular titles remain easy to find through tags and related video suggestions. If you follow the site often, you will notice that new ${kwl} and other trending clips appear without long waiting periods. This steady rhythm is a big reason why returning visitors trust the website and why new users keep joining every week.</p>`);
+
+            p.push(`<p>Privacy and safety are taken seriously. MmsVibeX does not ask visitors for personal details, and you do not need to register to watch videos. The website is meant only for adults, so if you are under 18 years old you should leave the page immediately. We also encourage everyone to respect other people and the law while using the site. If you ever notice a video that should not be on the website, please contact the team so that it can be reviewed and removed as soon as possible.</p>`);
+
+            p.push(`<p>Getting started takes less than a minute. Open your browser, visit MmsVibeX, type ${kwl} in the search box and choose a video from the results. Each page shows the title, tags and related suggestions, so you can continue exploring without going back to the homepage again and again. If you like what you see, share the website with friends who enjoy the same kind of content and add it to your home screen for quicker access next time.</p>`);
+
+            p.push(`<p>In short, if you want a fast, free and well organized place to watch ${kwl}, MmsVibeX is ready for you. With a growing library of Bangla video, Indian video and Pakistani video content, a clean mobile friendly design and a simple search that works every time, it saves your time and keeps the experience smooth. Visit MmsVibeX today, explore the latest uploads and enjoy the best of ${kwl} in HD quality, completely free of charge.</p>`);
+
+            // Internal links: Bangla / Indian / Pakistani Video (the H2 is left untouched)
+            // Each category is linked only once (first mention), however many times it appears
+            const linked = new Set();
+            return p.map(block => block.startsWith('<h2') ? block : linkCategories(block, linked)).join('\n');
+        }
+
+        const CATEGORY_LINKS = {
+            'bangla video':   'https://mmsvibex.top/video-category/bangladeshi/',
+            'indian video':   'https://mmsvibex.top/video-category/indian/',
+            'pakistani video': 'https://mmsvibex.top/video-category/pakistani/'
+        };
+
+        function linkCategories(html, linked) {
+            return html.replace(/\b(bangla video|indian video|pakistani video)\b/gi, (m) => {
+                const key = m.toLowerCase();
+                if (linked.has(key)) return m;      // already linked once → plain text
+                linked.add(key);
+                return `<a href="${CATEGORY_LINKS[key]}">${m}</a>`;
+            });
+        }
+
+        function htmlToText(html) {
+            const d = document.createElement('div');
+            d.innerHTML = html;
+            return d.textContent || '';
+        }
+
+        function countWords(text) {
+            return text.trim().split(/\s+/).filter(Boolean).length;
+        }
+
+        function generateAll() {
+            const keyword = document.getElementById('keyword').value.trim();
+            if (!keyword) {
+                alert('দয়া করে একটি কিওয়ার্ড লিখুন!');
+                return;
+            }
+
+            // Slug
+            const slug = slugify(keyword);
+            document.getElementById('slugOutput').textContent = slug;
+
+            // Tags
+            const tags = generateTags(keyword);
+            const tagsHtml = tags.map(t => `<span class="tag">${esc(t)}</span>`).join('');
+            document.getElementById('tagsOutput').innerHTML = tagsHtml;
+
+            // Article
+            const article = generateArticle(keyword);
+            lastArticleHtml = article;
+            document.getElementById('articleOutput').innerHTML = article;
+
+            // Word count (text only, without HTML tags)
+            const words = countWords(htmlToText(article));
+            const wcEl = document.getElementById('wordCount');
+            wcEl.textContent = `Words: ${words}`;
+            wcEl.className = 'word-count ' + (words >= 800 ? 'good' : '');
+
+            // Status
+            const status = document.getElementById('status');
+            status.className = 'status success';
+            status.textContent = `সফলভাবে জেনারেট হয়েছে! Word count: ${words}`;
+            status.style.display = 'block';
+        }
+
+        function clearAll() {
+            document.getElementById('keyword').value = '';
+            document.getElementById('slugOutput').textContent = '—';
+            document.getElementById('tagsOutput').innerHTML = '—';
+            document.getElementById('articleOutput').textContent = 'কিওয়ার্ড দিয়ে Generate বাটনে ক্লিক করুন...';
+            document.getElementById('wordCount').textContent = 'Words: 0';
+            document.getElementById('wordCount').className = 'word-count';
+            document.getElementById('status').style.display = 'none';
+        }
+
+        function copyText(boxId) {
+            let text = '';
+            if (boxId === 'slugBox') {
+                text = document.getElementById('slugOutput').textContent;
+            } else if (boxId === 'tagsBox') {
+                text = Array.from(document.querySelectorAll('#tagsOutput .tag'))
+                    .map(el => el.textContent).join(', ');
+            } else if (boxId === 'articleBox') {
+                text = lastArticleHtml; // HTML source with <p> and <h2>
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector(`#${boxId} .copy-btn`);
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = original, 1500);
+            });
+        }
+
+        // Auto generate on load with default keyword
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAll();
+        });
+    </script>
+</body>
+</html>
